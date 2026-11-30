@@ -17,13 +17,27 @@
           <a class="nav-link" href="/devices"><i class="fa-solid fa-list"></i> Inventory</a>
         <% } %>
       </li>
-      <li class="nav-item">
-        <% if (title == "Add Device") { %>
-          <a class="nav-link active" aria-current="page" href="/devices/add"><i class="fa-solid fa-plus"></i> Add Device</a>
-        <% } else { %>
-          <a class="nav-link" href="/devices/add"><i class="fa-solid fa-plus"></i> Add Device</a>
-        <% } %>
-      </li>
+      <!-- Logged in: show Add Device and Logout. Logged out: show Login. -->
+      <% if (user) { %>
+        <li class="nav-item">
+          <% if (title == "Add Device") { %>
+            <a class="nav-link active" aria-current="page" href="/devices/add"><i class="fa-solid fa-plus"></i> Add Device</a>
+          <% } else { %>
+            <a class="nav-link" href="/devices/add"><i class="fa-solid fa-plus"></i> Add Device</a>
+          <% } %>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Logout (<%= user.displayName %>)</a>
+        </li>
+      <% } else { %>
+        <li class="nav-item">
+          <% if (title == "Login") { %>
+            <a class="nav-link active" aria-current="page" href="/login"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+          <% } else { %>
+            <a class="nav-link" href="/login"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+          <% } %>
+        </li>
+      <% } %>
     </ul>
   </div>
 </nav>

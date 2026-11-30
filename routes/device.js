@@ -4,6 +4,15 @@ let router = express.Router();
 // Connect the router to the Device model (same as class)
 let Device = require('../models/device');
 
+// Only logged-in users can add, edit or delete.
+// EXTRA CODE: req.isAuthenticated() comes from Passport (https://www.passportjs.org)
+function requireAuth(req, res, next) {
+    if (!req.isAuthenticated()) {
+        return res.redirect('/login');
+    }
+    next();
+}
+
 /* Read Operation: show every device */
 router.get('/', async (req, res, next) => {
     try {
@@ -24,7 +33,7 @@ router.get('/', async (req, res, next) => {
 });
 
 /* Create Operation: show the empty Add Device form */
-router.get('/add', (req, res, next) => {
+router.get('/add', requireAuth, (req, res, next) => {
     res.render('Devices/add', {
         title: 'Add Device'
     });
@@ -32,7 +41,7 @@ router.get('/add', (req, res, next) => {
 
 /* Create Operation: save the new device */
 // router.post and req.body read the submitted form (MEAN Stack slides 88 and 90)
-router.post('/add', async (req, res, next) => {
+router.post('/add', requireAuth, async (req, res, next) => {
     try {
         // Build the device from the form, then save it (MongoDB slides: creating with save())
         let newDevice = new Device({
@@ -60,7 +69,7 @@ router.post('/add', async (req, res, next) => {
 
 /* Update Operation: show the Edit form, filled in with this device */
 // req.params.id reads the device id from the address (MEAN Stack slide 90)
-router.get('/edit/:id', async (req, res, next) => {
+router.get('/edit/:id', requireAuth, async (req, res, next) => {
     try {
         // find() with an equality query on _id (MongoDB slide 57) returns a list,
         // so the device we want is the first item
@@ -79,7 +88,7 @@ router.get('/edit/:id', async (req, res, next) => {
 });
 
 /* Update Operation: save the changes */
-router.post('/edit/:id', async (req, res, next) => {
+router.post('/edit/:id', requireAuth, async (req, res, next) => {
     try {
         // Find the device, change its values, then save() it (MongoDB slide 66: updating with save())
         const result = await Device.find({ _id: req.params.id });
@@ -103,9 +112,10 @@ router.post('/edit/:id', async (req, res, next) => {
 
 /* Delete Operation: remove one device */
 // The Delete button links here; the browser asks "Are you sure?" first (public/Script/app.js)
-router.get('/delete/:id', async (req, res, next) => {
+router.get('/delete/:id', requireAuth, async (req, res, next) => {
     try {
         // EXTRA CODE: deleteOne removes the device with this _id.
+        // The slides use remove() (MongoDB slide 71), which newer Mongoose no longer has;
         // deleteOne is its replacement. Source: Mongoose documentation (https://mongoosejs.com)
         await Device.deleteOne({ _id: req.params.id });
         res.redirect('/devices');
@@ -115,4 +125,5 @@ router.get('/delete/:id', async (req, res, next) => {
         res.redirect('/devices');
     }
 });
+
 module.exports = router;

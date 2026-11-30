@@ -5,8 +5,10 @@
 <main class="container py-4">
   <h1><%= title %></h1>
   
-  <!-- Button to the Add Device form -->
-  <a href="/devices/add" class="btn btn-primary mb-3"><i class="fa-solid fa-plus"></i> Add Device</a>
+  <!-- Button to the Add Device form (only when logged in) -->
+  <% if (user) { %>
+    <a href="/devices/add" class="btn btn-primary mb-3"><i class="fa-solid fa-plus"></i> Add Device</a>
+  <% } %>
 
   <!-- Only shows if the database had a problem -->
   <% if (typeof error !== 'undefined') { %>
@@ -22,7 +24,10 @@
       <th>IP Address</th>
       <th>Location</th>
       <th>Status</th>
-      <th>Actions</th>
+      <!-- Edit/Delete column only when logged in -->
+      <% if (user) { %>
+        <th>Actions</th>
+      <% } %>
     </tr>
     <!-- One row per device -->
     <% for (let count = 0; count < DeviceList.length; count++) { %>
@@ -33,14 +38,16 @@
         <td><%= DeviceList[count].ipAddress %></td>
         <td><%= DeviceList[count].location %></td>
         <td><%= DeviceList[count].status %></td>
+        <% if (user) { %>
         <td>
           <!-- Edit button: the device's _id goes in the address so the route knows which one -->
           <a href="/devices/edit/<%= DeviceList[count]._id %>" class="btn btn-sm btn-warning">
             <i class="fa-solid fa-pen"></i> Edit</a>
-                    <!-- Delete button: the btn-delete class lets app.js ask "Are you sure?" first -->
+          <!-- Delete button: the btn-delete class lets app.js ask "Are you sure?" first -->
           <a href="/devices/delete/<%= DeviceList[count]._id %>" class="btn btn-sm btn-danger btn-delete">
             <i class="fa-solid fa-trash"></i> Delete</a>
         </td>
+        <% } %>
       </tr>
     <% } %>
   </table>

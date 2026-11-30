@@ -1,0 +1,37 @@
+<%- include ../partials/header.ejs %>
+<%- include ../partials/main_nav.ejs %>
+
+<!-- Login page: same layout as the class login page, with Google and GitHub buttons -->
+<main class="container py-4">
+  <!-- Message Area -->
+  <% if (message.length > 0) { %>
+    <div class="alert alert-danger">
+      <%= message %>
+    </div>
+  <% } %>
+
+  <div class="row">
+    <div class="offset-md-4 col-md-4">
+      <h1>Please Login</h1>
+      <p>Log in to add, edit or delete devices. Anyone can view the inventory.</p>
+
+      <!-- Sends the user to Google (router.get('/auth/google') in routes/index.js) -->
+      <form action="/auth/google" method="GET" class="mb-3">
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="fa-brands fa-google"></i> Login with Google
+        </button>
+      </form>
+
+      <!-- Sends the user to GitHub (router.get('/auth/github') in routes/index.js) -->
+      <form action="/auth/github" method="GET" class="mb-3">
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="fa-brands fa-github"></i> Login with GitHub
+        </button>
+      </form>
+
+      <a href="/" class="btn btn-secondary w-100">Cancel</a>
+    </div>
+  </div>
+</main>
+
+<%- include ../partials/footer.ejs %>

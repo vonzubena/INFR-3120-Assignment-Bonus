@@ -33,6 +33,94 @@ app.use(cookieParser());
 app.use(express.static(path.join(__dirname, '../public')));
 app.use(express.static(path.join(__dirname, '../node_modules')));
 
+// ----- Login with Google and GitHub -----
+// EXTRA CODE: Passport, its Google and GitHub strategies, and express-session.
+// Sources: Passport (https://www.passportjs.org), passport-google-oauth20, passport-github2
+// and express-session (https://www.npmjs.com)
+let session = require('express-session');
+let passport = require('passport');
+let GoogleStrategy = require('passport-google-oauth20').Strategy;
+let GitHubStrategy = require('passport-github2').Strategy;
+let User = require('../models/user');
+let Auth = require('./auth');
+
+// Keep users logged in from page to page with a session cookie
+app.use(session({
+  secret: DB.Secret,
+  saveUninitialized: false,
+  resave: false
+}));
+app.use(passport.initialize());
+app.use(passport.session());
+
+// Find the user who just logged in, or create them the first time.
+// Uses find() and save(), the same as the device routes.
+async function findOrCreateUser(provider, profile) {
+  const result = await User.find({ oauthId: profile.id, provider: provider });
+  if (result.length > 0) {
+    return result[0];
+  }
+  let newUser = new User({
+    oauthId: profile.id,
+    provider: provider,
+    displayName: profile.displayName || profile.username
+  });
+  await newUser.save();
+  return newUser;
+}
+
+// Google login
+passport.use(new GoogleStrategy({
+  clientID: Auth.Google.ClientID,
+  clientSecret: Auth.Google.ClientSecret,
+  callbackURL: Auth.Google.CallbackURL
+}, async function(accessToken, refreshToken, profile, done) {
+  try {
+    const user = await findOrCreateUser('google', profile);
+    done(null, user);
+  }
+  catch (err) {
+    done(err);
+  }
+}));
+
+// GitHub login
+passport.use(new GitHubStrategy({
+  clientID: Auth.GitHub.ClientID,
+  clientSecret: Auth.GitHub.ClientSecret,
+  callbackURL: Auth.GitHub.CallbackURL
+}, async function(accessToken, refreshToken, profile, done) {
+  try {
+    const user = await findOrCreateUser('github', profile);
+    done(null, user);
+  }
+  catch (err) {
+    done(err);
+  }
+}));
+
+// Remember who is logged in: save only the user's id in the session...
+passport.serializeUser(function(user, done) {
+  done(null, user.id);
+});
+
+// ...and look the user up again on each page
+passport.deserializeUser(async function(id, done) {
+  try {
+    const result = await User.find({ _id: id });
+    done(null, result[0]);
+  }
+  catch (err) {
+    done(err);
+  }
+});
+
+// Share the logged-in user with every page (null when nobody is logged in)
+app.use(function(req, res, next) {
+  res.locals.user = req.user || null;
+  next();
+});
+
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/devices', devicesRouter);
